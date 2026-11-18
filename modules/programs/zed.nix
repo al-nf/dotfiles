@@ -1,51 +1,33 @@
-{ ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   desktop = import ../theme.nix;
+  python = pkgs.python3.withPackages (ps: [ ps.json5 ]);
+  extensionsIndex =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "${config.home.homeDirectory}/Library/Application Support/Zed/extensions/index.json"
+    else
+      "${config.xdg.dataHome}/zed/extensions/index.json";
 in
 {
+  home.packages = [
+    (pkgs.writeShellScriptBin "zed-sync" ''
+      exec ${python}/bin/python3 ${./zed-sync.py} \
+        --config ${lib.escapeShellArg "${config.xdg.configHome}/zed/settings.json"} \
+        --extensions-index ${lib.escapeShellArg extensionsIndex} \
+        --desktop-font ${lib.escapeShellArg desktop.font.family} \
+        --editor-font ${lib.escapeShellArg desktop.font.editorFamily} \
+        --nixfmt ${lib.getExe pkgs.nixfmt} "$@"
+    '')
+  ];
+
   programs.zed-editor = {
     enable = true;
-
-    extensions = [
-      "catppuccin"
-      "nix"
-      "toml"
-      "dockerfile"
-      "nu"
-      "verilog"
-      "assembly"
-      "ver"
-      "latex"
-      "hyprlang"
-      "matlab"
-      "linkerscript"
-      "html"
-      "make"
-      "catppuccin-icons"
-      "ocaml"
-    ];
-
-    userSettings = {
-      base_keymap = "VSCode";
-      vim_mode = true;
-      relative_line_numbers = "enabled";
-      ui_font_family = desktop.font.family;
-      ui_font_size = 16;
-      buffer_font_family = desktop.font.editorFamily;
-      buffer_font_size = 15;
-
-      theme = {
-        mode = "dark";
-        light = "One Light";
-        dark = "Catppuccin Mocha";
-      };
-
-      terminal = {
-        font_family = desktop.font.family;
-        font_size = 13;
-        detect_venv = "off";
-      };
-      soft_wrap = "editor_width";
-    };
+    mutableUserSettings = true;
+    userSettings = import ./zed-settings.nix { inherit desktop; };
   };
 }

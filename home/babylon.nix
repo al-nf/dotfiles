@@ -21,6 +21,8 @@ in
 
   home.homeDirectory = "/Users/afung";
 
+  programs.zed-editor.userSettings = import ./zed/babylon.nix;
+
   home.packages = with pkgs; [
     fastfetch
     ripgrep

@@ -26,6 +26,8 @@ in
 
   home.homeDirectory = "/home/afung";
 
+  programs.zed-editor.userSettings = import ./zed/petra.nix;
+
   programs.nushell.extraConfig = ''
     def suspend [] {
       ^suspend
