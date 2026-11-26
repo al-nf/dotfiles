@@ -50,7 +50,7 @@ def to_nix(value, path=(), indent=0):
 
 
 def render(settings, shared=False):
-    header = "# Managed by zed-sync; GUI changes are imported with zed-sync --write.\n"
+    header = "# Managed by zed-sync; run it to review and import GUI changes.\n"
     if shared:
         header += "{ desktop }:\n"
     return header + to_nix(settings) + "\n"
@@ -97,7 +97,6 @@ def main():
     parser.add_argument("--desktop-font", required=True)
     parser.add_argument("--editor-font", required=True)
     parser.add_argument("--nixfmt", required=True)
-    parser.add_argument("--write", action="store_true", help="save the previewed changes")
     args = parser.parse_args()
     if args.host not in {"babylon", "petra"}:
         parser.error("unknown hostname; specify --host babylon or --host petra")
@@ -138,12 +137,22 @@ def main():
             )), end="")
         if not changes:
             print("Zed settings are already synced.")
-        elif args.write:
-            for path, content in changes.items():
-                atomic_write(path, content)
-            print("Saved Zed settings. Review with git diff before rebuilding.")
-        else:
-            print("Preview only. Run zed-sync --write to save these changes before rebuilding.")
+            return
+        while True:
+            try:
+                answer = input("Save these changes to Nix? [y/N] ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                answer = "n"
+            if answer in {"y", "yes"}:
+                break
+            if answer in {"", "n", "no"}:
+                print("No files changed.")
+                return
+            print("Please enter y or n.")
+        for path, content in changes.items():
+            atomic_write(path, content)
+        print("Saved Zed settings. Review with git diff before rebuilding.")
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"zed-sync: {error}\n")
 

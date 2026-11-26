@@ -1,4 +1,4 @@
-# Managed by zed-sync; GUI changes are imported with zed-sync --write.
+# Managed by zed-sync; run it to review and import GUI changes.
 {
   "file_scan_inclusions" = [
     "~/dev/ectf/firmware/inc/*.h"

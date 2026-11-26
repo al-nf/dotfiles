@@ -1,2 +1,2 @@
-# Managed by zed-sync; GUI changes are imported with zed-sync --write.
+# Managed by zed-sync; run it to review and import GUI changes.
 { }

@@ -47,30 +47,18 @@ in
 
   home.packages = with pkgs; [
     (callPackage ../packages/petra-lm { })
-    fastfetch
     pavucontrol
     playerctl
     piper
     openrgb
     hyprshot
-    ripgrep
-    vivid
-    btop
     ffmpeg
-    nh
     tela-circle-icon-theme
-    fzf
     tailscale
     gnumake
-    gh
     discord
-    mosh
-    rustup
-    devenv
-    uv
     ruff
     unzip
-    bun
     zellij
     fd
     git-lfs
@@ -78,7 +66,6 @@ in
     desktop-file-utils
     olympus
     reptyr
-    codex
     bubblewrap
     nixfmt
 

@@ -14,6 +14,22 @@
     ../modules/programs/zed.nix
   ];
 
+  home.packages = with pkgs; [
+    fastfetch
+    ripgrep
+    vivid
+    btop
+    nh
+    gh
+    rustup
+    uv
+    bun
+    devenv
+    fzf
+    mosh
+    codex
+  ];
+
   nix.package = lib.mkDefault pkgs.nix;
   nix.settings.experimental-features = [
     "nix-command"

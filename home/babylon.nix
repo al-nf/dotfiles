@@ -17,6 +17,7 @@ in
     ./common.nix
     ../modules/programs/ssh.nix
     ../modules/programs/moonlight.nix
+    ../modules/programs/omniwm.nix
   ];
 
   home.homeDirectory = "/Users/afung";
@@ -24,20 +25,9 @@ in
   programs.zed-editor.userSettings = import ./zed/babylon.nix;
 
   home.packages = with pkgs; [
-    fastfetch
-    ripgrep
-    vivid
-    btop
-    nh
-    gh
     gcc
-    rustup
     go
-    uv
-    bun
-    devenv
     libiconv
-    fzf
     nodejs
     clang-tools
     (writeShellScriptBin "tailscale" ''
@@ -50,14 +40,12 @@ in
     meson
     wget
     ninja
-    mosh
     pandoc
     ocaml
     opam
     sqlite
     sc-im
     tex
-    codex
     python
   ];
 }
