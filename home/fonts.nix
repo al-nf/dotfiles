@@ -1,5 +1,7 @@
 { lib, pkgs, ... }:
 {
+  fonts.fontconfig.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
+
   home.packages =
     with pkgs;
     [

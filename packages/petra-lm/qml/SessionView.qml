@@ -150,6 +150,8 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: 52 * view.scaleFactor
                     focus: true
+                    activeFocusOnPress: false
+                    cursorDelegate: Item {}
                     font.family: "JetBrains Mono"
                     font.letterSpacing: 0
                     enabled: !view.controller.busy || view.controller.automaticAttempt
@@ -162,7 +164,7 @@ Item {
                     font.pixelSize: 16 * view.scaleFactor
                     leftPadding: 18
                     rightPadding: 18
-                    selectByMouse: true
+                    selectByMouse: false
                     inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                     onTextChanged: {
                         if (!view.controller.preview && !view.controller.echoResponse) {
@@ -186,10 +188,16 @@ Item {
                         radius: 14 * view.scaleFactor
                         color: "#d91e1e2e"
                     }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.AllButtons
+                        cursorShape: Qt.ArrowCursor
+                    }
                 }
 
                 Button {
                     id: powerButton
+                    focusPolicy: Qt.TabFocus
                     Layout.alignment: Qt.AlignVCenter
                     implicitWidth: 44 * view.scaleFactor
                     implicitHeight: 40 * view.scaleFactor
@@ -268,6 +276,11 @@ Item {
 
     Menu {
         id: powerMenu
+        focus: true
+        onClosed: {
+            if (!powerDialog.opened)
+                password.forceActiveFocus();
+        }
         parent: powerButton
         x: powerButton.width - width
         y: powerButton.height + 8 * view.scaleFactor
@@ -405,7 +418,10 @@ Item {
     */
 
     opacity: 0
-    Component.onCompleted: appear.start()
+    Component.onCompleted: {
+        password.forceActiveFocus();
+        appear.start();
+    }
     NumberAnimation {
         id: appear
         target: view

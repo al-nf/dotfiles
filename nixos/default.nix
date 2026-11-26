@@ -18,26 +18,7 @@ in
     modesetting.enable = true;
     powerManagement.enable = true;
     open = false;
-    package = config.boot.kernelPackages.nvidiaPackages.stable.overrideAttrs (previous: {
-      builder = pkgs.writeText "nvidia-builder.sh" (
-        let
-          originalBuilder = builtins.readFile previous.builder;
-          originalCommand = "patchelf --interpreter \"$(cat $NIX_CC/nix-support/dynamic-linker)\" \\\n                    --set-rpath $out/lib:$libPath $bin/bin/$i";
-        in
-        if lib.hasInfix originalCommand originalBuilder then
-          builtins.replaceStrings
-            [ originalCommand ]
-            [
-              ''
-                patchelf --set-rpath "$out/lib:$libPath" "$bin/bin/$i"
-                                patchelf --set-interpreter "$(cat "$NIX_CC/nix-support/dynamic-linker")" "$bin/bin/$i"
-              ''
-            ]
-            originalBuilder
-        else
-          throw "The NVIDIA patchelf workaround no longer matches the upstream builder. Check whether nixpkgs has fixed the issue before updating or removing the workaround in nixos/default.nix."
-      );
-    });
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
 
   services.xserver.videoDrivers = [ "nvidia" ];

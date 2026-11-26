@@ -159,6 +159,7 @@ in
 
           blur = {
             enabled = true;
+            variant = "kawase";
             brightness = 1.0;
             contrast = 1.0;
             noise = 0.01;
