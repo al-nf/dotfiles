@@ -1,14 +1,38 @@
 {
   config,
   lib,
+  pkgs,
   desktopMonitor,
   ...
 }:
 let
   desktop = import ../theme.nix;
   wallpaperDirectory = "${config.home.homeDirectory}/${desktop.wallpaperDirectory}";
+  dashboardReboot = pkgs.writeShellApplication {
+    name = "dashboard-reboot";
+    runtimeInputs = [
+      pkgs.fuzzel
+      pkgs.kitty
+      pkgs.systemd
+    ];
+    text = ''
+      choice="$(printf '%s\n' 'NixOS' 'Windows' |
+        fuzzel --dmenu --no-sort --lines=2 --prompt='Reboot: ' \
+          --override=main.hide-before-typing=no)" || exit 0
+
+      case "$choice" in
+        'NixOS') systemctl reboot ;;
+        'Windows')
+          kitty --title 'Reboot into Windows' \
+            /run/wrappers/bin/sudo /run/current-system/sw/bin/reboot-windows
+          ;;
+      esac
+    '';
+  };
 in
 {
+  programs.nushell.shellAliases.reboot = lib.getExe dashboardReboot;
+
   xdg.configFile."wayle/styles/index.scss" = {
     text = ".dashboard-dropdown .user-name { text-transform: none; }\n";
     force = true;
@@ -57,8 +81,10 @@ in
           "notifications"
         ] (_: accentButton // { label-color = "accent"; })
         // {
+          hyprland-workspaces.workspace-map."special:quake".label = "Terminal";
           dashboard = accentButton // {
             dropdown-lock-command = "petra-lm-lock";
+            dropdown-reboot-command = lib.getExe dashboardReboot;
           };
         };
       wallpaper = {

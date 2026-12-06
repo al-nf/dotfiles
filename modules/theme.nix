@@ -35,8 +35,7 @@ let
     }
     {
       name = "furina2";
-      image = "furina2.png";
-      colors = [
+      image = "furina2.png"; colors = [
         "#ff99bb"
         "#abbcda"
       ];
@@ -125,7 +124,7 @@ in
   pegboardLighting = {
     mode = "gradient";
     layout = "perimeter";
-    brightness = 0.5;
+    brightness = 0.4;
     whitePoint = "#ffffff";
     powerBudget = 110;
   };

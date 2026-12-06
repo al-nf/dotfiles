@@ -145,6 +145,35 @@ in
     git
     home-manager
     efibootmgr
+    (pkgs.writeShellApplication {
+      name = "reboot-windows";
+      runtimeInputs = [
+        pkgs.efibootmgr
+        pkgs.gawk
+        pkgs.systemd
+      ];
+      text = ''
+        if [[ "$EUID" -ne 0 ]]; then
+          echo "Run with sudo: sudo reboot-windows" >&2
+          exit 1
+        fi
+
+        # Match Microsoft's loader path; old entries may share its label.
+        windows_entry="$(efibootmgr | awk '
+          tolower($0) ~ /\\efi\\microsoft\\boot\\bootmgfw[.]efi/ {
+            print substr($1, 5, 4)
+          }
+        ')"
+
+        if [[ ! "$windows_entry" =~ ^[[:xdigit:]]{4}$ ]]; then
+          echo "Expected exactly one EFI entry for the Windows bootloader." >&2
+          exit 1
+        fi
+
+        efibootmgr --bootnext "$windows_entry"
+        systemctl reboot
+      '';
+    })
     gcc
     sbctl
   ];

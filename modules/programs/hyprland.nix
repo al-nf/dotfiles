@@ -39,6 +39,28 @@ in
         (bind "SHIFT + W" "hl.dsp.exec_cmd('wayle panel settings')")
         (bind "F" "hl.dsp.exec_cmd('zen-beta')")
         (bind "T" "hl.dsp.exec_cmd('kitty')")
+        # The backtick/tilde key, without Shift. Close an existing dropdown.
+        (bind "grave" ''
+          (function()
+            local last_launch = 0
+            return function()
+              local windows = hl.get_windows({ class = 'quake-terminal' })
+              if #windows > 0 then
+                for _, window in ipairs(windows) do
+                  hl.dispatch(hl.dsp.window.close({ window = window }))
+                end
+                last_launch = 0
+              elseif os.time() - last_launch >= 3 then
+                last_launch = os.time()
+                local monitor = hl.get_active_monitor()
+                hl.exec_cmd('kitty --class quake-terminal', {
+                  workspace = 'special:quake',
+                  move = { 0, monitor.reserved.top + ${toString desktop.spacing.windowGaps.outer} },
+                })
+              end
+            end
+          end)()
+        '')
         (bind "L" "hl.dsp.exec_cmd('petra-lm-lock')")
         (bind "Q" "hl.dsp.window.close()")
         (bind "left" "hl.dsp.focus({ direction = 'l' })")
@@ -193,6 +215,12 @@ in
           };
         };
       };
+      workspace_rule = [
+        {
+          workspace = "special:quake";
+          animation = "slidevert";
+        }
+      ];
       window_rule = [
         {
           name = "default opacity";
@@ -204,6 +232,17 @@ in
           match.class = "kitty";
           tile = true;
           opacity = "0.7 0.7";
+        }
+        {
+          name = "quake terminal";
+          match.class = "^quake-terminal$";
+          workspace = "special:quake";
+          float = true;
+          size = "monitor_w monitor_h*0.25";
+          opacity = "0.6 0.6";
+          border_size = 0;
+          rounding = 0;
+          animation = "slide top";
         }
         {
           name = "spotify";
@@ -220,6 +259,14 @@ in
           match.title = "^(Picture-in-Picture)$";
           float = true;
           pin = true;
+        }
+        {
+          name = "tile bitwarden";
+          match = {
+            class = "zen-beta";
+            title = ".*Bitwarden.*";
+          };
+          tile = true;
         }
         {
           name = "warframe";
