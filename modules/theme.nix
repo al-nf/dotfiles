@@ -122,6 +122,13 @@ in
   borderAngle = 45;
   rgbTransitionDuration = 0.4;
   peripheralDefaultColor = "#cba6f7";
+  pegboardLighting = {
+    mode = "gradient";
+    layout = "perimeter";
+    brightness = 0.5;
+    whitePoint = "#ffffff";
+    powerBudget = 110;
+  };
   keyboardLighting = {
     backgroundBrightness = 0.65;
     highlightBrightness = 1.0;

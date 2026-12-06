@@ -348,7 +348,26 @@ def apply_rgb(theme, duration=0.4, keyboard_settings=None):
         print(f"OpenRGB update failed: {error}", file=sys.stderr)
 
 
-def apply_theme(theme, commands, rgb_duration=0.4, keyboard_settings=None):
+def apply_pegboard(theme, commands, definitions_path):
+    try:
+        run(
+            [
+                *commands["pegboard"],
+                definitions_path,
+                "set",
+                theme["name"],
+                "--theme-lock-held",
+            ],
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        detail = error.stderr.strip() if getattr(error, "stderr", None) else str(error)
+        print(f"Pegboard update failed: {detail}", file=sys.stderr)
+
+
+def apply_theme(
+    theme, commands, rgb_duration=0.4, keyboard_settings=None, definitions_path=None
+):
     wallpaper = Path(theme["wallpaper"])
     if not wallpaper.is_file():
         raise ValueError(f"Wallpaper does not exist: {wallpaper}")
@@ -356,7 +375,7 @@ def apply_theme(theme, commands, rgb_duration=0.4, keyboard_settings=None):
     if cycling == "true":
         run([commands["wayle"], "config", "set", "wallpaper.cycling-enabled", "false"])
         run([commands["wayle"], "wallpaper", "stop"])
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=5) as executor:
         updates = [
             executor.submit(
                 run, [commands["wayle"], "wallpaper", "set", str(wallpaper)]
@@ -365,6 +384,10 @@ def apply_theme(theme, commands, rgb_duration=0.4, keyboard_settings=None):
             executor.submit(apply_border, theme, commands),
             executor.submit(apply_rgb, theme, rgb_duration, keyboard_settings),
         ]
+        if definitions_path is not None and "pegboard" in commands:
+            updates.append(
+                executor.submit(apply_pegboard, theme, commands, definitions_path)
+            )
         for update in updates:
             update.result()
 
@@ -415,6 +438,7 @@ def main():
             definitions["commands"],
             definitions["rgbTransitionDuration"],
             definitions.get("keyboardLighting"),
+            sys.argv[1],
         )
         atomic_write(state_directory / "active-border.lua", theme["hyprland"] + "\n")
         atomic_write(current_file, selected + "\n")

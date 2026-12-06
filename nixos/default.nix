@@ -157,6 +157,13 @@ in
   services.udev.packages = [
     pkgs.openrgb
     (pkgs.writeTextFile {
+      name = "petra-pegboard-udev-rules";
+      destination = "/lib/udev/rules.d/70-petra-pegboard.rules";
+      text = ''
+        ACTION!="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="37fa", ATTR{idProduct}=="8201", MODE="0660", TAG+="uaccess", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="pegboard-theme.service"
+      '';
+    })
+    (pkgs.writeTextFile {
       name = "petra-keyboard-udev-rules";
       destination = "/lib/udev/rules.d/70-petra-keyboard.rules";
       text = ''

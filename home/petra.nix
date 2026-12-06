@@ -72,6 +72,7 @@ in
     python
 
     zen.packages.${pkgs.stdenv.hostPlatform.system}.beta
+    (callPackage ../packages/brawlback { })
   ];
 
   xdg.desktopEntries.olympus = {

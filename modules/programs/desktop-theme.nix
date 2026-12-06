@@ -24,7 +24,13 @@ let
     builtins.toJSON {
       default = desktop.defaultThemeName;
       inherit (desktop) rgbTransitionDuration keyboardLighting;
+      inherit (desktop) pegboardLighting;
+      pegboardLibrary = "${pkgs.libusb1}/lib/libusb-1.0.so";
       commands = {
+        pegboard = [
+          "${pkgs.python313}/bin/python3"
+          "${./pegboard-theme.py}"
+        ];
         wayle = lib.getExe pkgs.wayle;
         hyprctl = lib.getExe' pkgs.hyprland "hyprctl";
       };
@@ -32,6 +38,7 @@ let
         inherit (theme) name;
         lightingColors = theme.colors;
         keyboardColors = theme.keyboardColors or theme.colors;
+        pegboardColors = theme.pegboardColors or (theme.keyboardColors or theme.colors);
         wallpaper = "${config.home.homeDirectory}/${desktop.wallpaperDirectory}/${theme.image}";
         palette = palette // {
           primary = builtins.head theme.colors;
@@ -50,9 +57,33 @@ let
   switcher = pkgs.writeShellScriptBin "desktop-theme" ''
     exec ${pkgs.python313}/bin/python3 ${./desktop-theme.py} ${definitions} "$@"
   '';
+  pegboard = pkgs.writeShellScriptBin "pegboard-theme" ''
+    exec ${pkgs.python313}/bin/python3 ${./pegboard-theme.py} ${definitions} "$@"
+  '';
 in
 {
-  home.packages = [ switcher ];
+  home.packages = [
+    switcher
+    pegboard
+  ];
+
+  systemd.user.services.pegboard-theme = {
+    Unit = {
+      Description = "Restore desktop accents on the Nanoleaf Pegboard Desk Dock";
+      After = [ config.wayland.systemd.target ];
+      PartOf = [ config.wayland.systemd.target ];
+      StartLimitIntervalSec = 30;
+      StartLimitBurst = 5;
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pegboard}/bin/pegboard-theme restore";
+      Restart = "on-failure";
+      RestartSec = 2;
+      TimeoutStartSec = 15;
+    };
+    Install.WantedBy = [ config.wayland.systemd.target ];
+  };
 
   wayland.windowManager.hyprland.extraConfig = ''
     local theme_state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
